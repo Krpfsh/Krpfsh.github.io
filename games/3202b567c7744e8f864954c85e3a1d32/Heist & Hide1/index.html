@@ -18,7 +18,9 @@ async function portfolioCreateUnityInstance(canvas, config, progress) {
             unpack(config.dataUrl, "application/octet-stream"),
             unpack(config.codeUrl, "application/wasm")
         ]);
-        return await createUnityInstance(canvas, config, progress);
+        const instance = await createUnityInstance(canvas, config, progress);
+        if (window.parent !== window) window.parent.postMessage({type:"krpfsh-game-ready"}, location.origin);
+        return instance;
     } finally { for (const url of urls) URL.revokeObjectURL(url); }
 }
 </script>

@@ -18,11 +18,12 @@ async function load() {
   games = data.games; settings = data.settings || {};
   renderLocalized();
   if (detail) {
-    currentGame = games.find(g => pageURL(g).replace(/\/$/,"") === location.pathname.replace(/\/$/,""));
+    currentGame = games.find(g => pageURL(g).replace(/\/$/,"") === location.pathname.replace(/\/index\.html$/,"/").replace(/\/$/,""));
     if (!currentGame) throw new Error(t("Игра не найдена."));
     renderGame(); startGame();
   } else render();
   setupAds();
+  setupAnalytics();
 }
 function renderLocalized(){
   $("brand-name").textContent=settings.name||"Krpfsh";
@@ -32,8 +33,8 @@ function renderLocalized(){
     document.title=(settings.name||"Krpfsh")+" — "+t("Игровое портфолио");
     $("headline").textContent=settings.headline&&settings.headline!=="Мои игры"?settings.headline:t("Мои игры");
     $("site-intro").textContent=settings.intro==="Личное портфолио игровых проектов."?t(settings.intro):settings.intro||"";
-    $("about").hidden=!(settings.about||settings.contact);
-    $("about-text").textContent=settings.about||"";
+    $("about").hidden=false;
+    $("about-text").textContent=(portfolioLanguage()==="en"&&settings.about_en)||t(settings.about||"Разрабатываю игры на Unity и C#. Здесь собираю свои игровые проекты и браузерные WebGL-сборки.");
     $("contact").textContent=settings.contact?t("Контакты: ")+settings.contact:"";
     const select=$("category"),selected=select.value;
     select.replaceChildren();
@@ -85,6 +86,7 @@ function renderGame() {
 function startGame() {
   const g=currentGame;
   if(!g) return;
+  activeReady=false; readyTracked=false; activeMillis=0; lastTick=performance.now();
   const frame=node("iframe");
   frame.src=gameURL(g,g.entry)+"?v="+(g.build_version||1);
   frame.title=g.title; frame.allow="fullscreen; cross-origin-isolated; autoplay; gamepad"; frame.allowFullscreen=true;
@@ -127,5 +129,51 @@ function setupAds(){
   window.yaContextCb.push(()=>{window.Ya.Context.AdvManager.render({blockId:block,renderTo:box.id});});
   const script=node("script");script.src="https://yandex.ru/ads/system/context.js";script.async=true;
   script.onerror=()=>{section.hidden=true;};document.head.append(script);
+}
+// Public analytics is optional, opt-in and never used on localhost.
+let analyticsAllowed=false, analyticsLoaded=false, analyticsScript=null, activeReady=false, readyTracked=false, activeMillis=0, lastTick=0;
+function sendEvent(name){if(analyticsAllowed&&analyticsLoaded&&window.umami)window.umami.track(name);}
+function trackReady(){if(analyticsAllowed&&analyticsLoaded&&window.umami&&activeReady&&currentGame&&!readyTracked){readyTracked=true;sendEvent('ready_'+currentGame.id);}}
+function loadTracker(){
+  if(analyticsScript)return;
+  analyticsScript=node("script");analyticsScript.src="https://cloud.umami.is/script.js";
+  analyticsScript.setAttribute("data-website-id",settings.analytics_id);
+  analyticsScript.setAttribute("data-auto-track","false");
+  analyticsScript.setAttribute("data-domains","krpfsh.github.io");
+  analyticsScript.onload=()=>{analyticsLoaded=true;if(analyticsAllowed&&window.umami){window.umami.track();trackReady();}};
+  analyticsScript.onerror=()=>{analyticsScript.remove();analyticsScript=null;};
+  document.head.append(analyticsScript);
+}
+function setupAnalytics(){
+  if(!staticMode||location.hostname!=="krpfsh.github.io"||location.protocol!=="https:"||!settings.analytics_enabled||!settings.analytics_id)return;
+  let choice=null;
+  try{choice=localStorage.getItem("krpfsh-analytics");}catch{}
+  $("analytics-choice").hidden=false;
+  $("analytics-notice").hidden=choice!==null;
+  $("analytics-choice").onclick=()=>{$("analytics-notice").hidden=false;};
+  $("analytics-yes").onclick=()=>{
+    try{localStorage.setItem("krpfsh-analytics","yes");}catch{}
+    $("analytics-notice").hidden=true;
+    if(!analyticsAllowed){analyticsAllowed=true;activeMillis=0;lastTick=performance.now();if(analyticsLoaded&&window.umami){window.umami.track();trackReady();}else loadTracker();}
+  };
+  $("analytics-no").onclick=()=>{
+    try{localStorage.setItem("krpfsh-analytics","no");}catch{}
+    $("analytics-notice").hidden=true;analyticsAllowed=false;activeMillis=0;
+  };
+  if(choice==="yes"){analyticsAllowed=true;loadTracker();}
+}
+if(staticMode&&detail){
+  window.addEventListener("message",e=>{
+    const frame=$("screen").querySelector("iframe");
+    if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow||e.data?.type!=="krpfsh-game-ready"||activeReady||!currentGame)return;
+    activeReady=true;lastTick=performance.now();trackReady();
+  });
+  document.addEventListener("visibilitychange",()=>{lastTick=performance.now();});
+  setInterval(()=>{
+    const now=performance.now(),delta=now-lastTick;lastTick=now;
+    if(!analyticsAllowed||!analyticsLoaded||!activeReady||document.hidden||!currentGame||delta>20000)return;
+    activeMillis+=delta;
+    if(activeMillis>=60000){activeMillis-=60000;sendEvent("minute_"+currentGame.id);}
+  },5000);
 }
 load().catch(err=>{$("status").textContent=t("Не удалось загрузить каталог: ")+err.message;});

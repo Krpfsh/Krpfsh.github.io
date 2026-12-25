@@ -1,6 +1,11 @@
 /* RU/EN interface. Project metadata and game files are never altered. */
 (() => {
   const translations = {
+    "Обо мне":"About me","Обо мне (английский)":"About me (English)","Разрабатываю игры на Unity и C#. Здесь собираю свои игровые проекты и браузерные WebGL-сборки.":"I develop games with Unity and C#. Here I collect my game projects and browser-based WebGL builds.",
+    "Настройки статистики":"Analytics preferences","Разрешить анонимную статистику посещений и времени игры через Umami? Это необязательно.":"Allow anonymous visit and game-time analytics via Umami? This is optional.","Разрешить":"Allow","Не разрешать":"Decline",
+    "Онлайн-статистика":"Online statistics","Онлайн-статистика (Umami)":"Online analytics (Umami)","Включить онлайн-статистику":"Enable online analytics","Получить отчёт":"Get report","Период":"Period","30 дней":"30 days","Посетители":"Visitors","Просмотры":"Page views","Визиты":"Visits","Успешные запуски":"Successful launches","Минуты в видимой вкладке":"Visible-tab minutes",
+    "Umami Cloud. Только посетители, разрешившие статистику. Запуск учитывается после загрузки Unity, время — полными минутами при видимой вкладке.":"Umami Cloud. Only consenting visitors. Launches count when Unity loads; time is measured in whole visible-tab minutes.","Достигнут лимит событий отчёта. Возможен неполный результат.":"The event report limit was reached; results may be incomplete.",
+
     "Опубликовать на GitHub":"Publish to GitHub",
     "Публикация на":"Publish to",
     "Первый запуск может открыть вход в GitHub через Git Credential Manager. Потребуется Git for Windows. Не закрывай сервер до окончания.":"On first use, Git Credential Manager may open GitHub sign-in. Git for Windows is required. Keep the server running.",
