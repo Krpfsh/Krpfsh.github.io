@@ -1,13 +1,12 @@
 const $ = id => document.getElementById(id);
 let games = [], currentGame = null, settings = {}, session = null, launchGeneration = 0;
 const staticMode = document.body.dataset.static === "true";
-const base = new URL(".", document.currentScript.src).pathname;
 const detail = !!$("game-page");
 function node(tag, cls, text) {
   const el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el;
 }
-function gameURL(game, relative) { return base+"games/" + encodeURIComponent(game.id) + "/" + relative.split("/").map(encodeURIComponent).join("/"); }
-function pageURL(game) { return base+"game/" + encodeURIComponent(game.id) + (staticMode ? "/" : ""); }
+function gameURL(game, relative) { return "/games/" + encodeURIComponent(game.id) + "/" + relative.split("/").map(encodeURIComponent).join("/"); }
+function pageURL(game) { return "/game/" + encodeURIComponent(game.id) + (staticMode ? "/" : ""); }
 async function request(path, options = {}) {
   const result = await fetch(path, options);
   const data = await result.json();
@@ -15,11 +14,11 @@ async function request(path, options = {}) {
   return data;
 }
 async function load() {
-  const data = await request(staticMode ? base+"catalog.json" : "/api/catalog");
+  const data = await request(staticMode ? "/catalog.json" : "/api/catalog");
   games = data.games; settings = data.settings || {};
   renderLocalized();
   if (detail) {
-    currentGame = games.find(g => pageURL(g).replace(/\/$/,"") === location.pathname.replace(/\/index\.html$/,"/").replace(/\/$/,""));
+    currentGame = games.find(g => pageURL(g).replace(/\/$/,"") === location.pathname.replace(/\/$/,""));
     if (!currentGame) throw new Error(t("Игра не найдена."));
     renderGame(); startGame();
   } else render();

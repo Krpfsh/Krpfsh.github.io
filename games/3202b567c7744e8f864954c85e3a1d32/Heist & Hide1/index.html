@@ -1,13 +1,35 @@
 <!DOCTYPE html>
 <html lang="en-us">
 <head>
+<script>
+async function portfolioCreateUnityInstance(canvas, config, progress) {
+    const urls = [];
+    async function unpack(url, mime) {
+        if (!url || !url.endsWith(".gz.bin")) return url;
+        const r = await fetch(url);
+        if (!r.ok) throw new Error("HTTP " + r.status + ": " + url);
+        const raw = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+        const object = URL.createObjectURL(new Blob([raw], {type:mime}));
+        urls.push(object);
+        return object;
+    }
+    try {
+        [config.dataUrl, config.codeUrl] = await Promise.all([
+            unpack(config.dataUrl, "application/octet-stream"),
+            unpack(config.codeUrl, "application/wasm")
+        ]);
+        return await createUnityInstance(canvas, config, progress);
+    } finally { for (const url of urls) URL.revokeObjectURL(url); }
+}
+</script>
+
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <link rel="stylesheet" href="./style.css">
 
     <!-- Yandex Games SDK -->
-    <!-- Standalone portfolio: no external platform SDK. -->
+    
 
     <style>
         canvas:focus {
@@ -95,9 +117,6 @@
         loadingCover.style.display = "";
 
         let StartUnityInstance;
-        let launchStarted = false;
-        const assetURLs = [];
-        window.addEventListener("pagehide", () => { for (const url of assetURLs) URL.revokeObjectURL(url); });
         let ygGameInstance = null;
         let ysdk = null;
         let initYSDK = false;
@@ -185,39 +204,11 @@
             YG2Instance('SetPauseGame', 'false');
         };
 
-        async function unpackAsset(url, mime) {
-            const response = await fetch(url);
-            if (!response.ok) throw new Error("Asset HTTP " + response.status + ": " + url);
-            if (typeof DecompressionStream !== "function") throw new Error("This browser does not support gzip decompression. Please update your browser.");
-            const bytes = await response.arrayBuffer();
-            const decoded = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-            const objectURL = URL.createObjectURL(new Blob([decoded], {type:mime}));
-            assetURLs.push(objectURL);
-            return objectURL;
-        }
-        function showLaunchError(error) {
-            console.error(error);
-            spinner.style.display = "none";
-            progressBarEmpty.style.display = "none";
-            const label = document.createElement("p");
-            label.style.cssText = "color:white;background:#24242a;padding:16px;max-width:90vw;overflow-wrap:anywhere";
-            label.textContent = "Не удалось запустить игру / Game failed to load: " + error;
-            document.querySelector("#unity-loading-bar").appendChild(label);
-        }
         const script = document.createElement("script");
         script.src = loaderUrl;
         script.onload = () => {
-            StartUnityInstance = async function () {
-                if (launchStarted) return;
-                launchStarted = true;
-                try {
-                    const [dataUrl, codeUrl] = await Promise.all([
-                        unpackAsset(config.dataUrl, "application/octet-stream"),
-                        unpackAsset(config.codeUrl, "application/wasm")
-                    ]);
-                    config.dataUrl = dataUrl;
-                    config.codeUrl = codeUrl;
-                    await createUnityInstance(canvas, config, (progress) => {
+            StartUnityInstance = function () {
+                portfolioCreateUnityInstance(canvas, config, (progress) => {
                     spinner.style.display = "none";
                     progressBarEmpty.style.display = "";
                     const adjustedProgress = Math.max(progress, 0.05);
@@ -227,8 +218,9 @@
                     loadingCover.style.background = "";
                     loadingCover.style.display = "none";
                     // Fill Background [Build Modify]
+                }).catch((message) => {
+                    console.error(message);
                 });
-                } catch (error) { showLaunchError(error); }
             };
             
             InstallBlurFocusBlocker();
@@ -387,7 +379,6 @@ function RequestingEnvironmentData() {
 }
 
 
-        script.onerror = () => showLaunchError("Unity loader could not be downloaded");
         document.body.appendChild(script);
     </script>
 </body>

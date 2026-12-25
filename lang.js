@@ -1,6 +1,15 @@
 /* RU/EN interface. Project metadata and game files are never altered. */
 (() => {
   const translations = {
+    "Опубликовать на GitHub":"Publish to GitHub",
+    "Публикация на":"Publish to",
+    "Первый запуск может открыть вход в GitHub через Git Credential Manager. Потребуется Git for Windows. Не закрывай сервер до окончания.":"On first use, Git Credential Manager may open GitHub sign-in. Git for Windows is required. Keep the server running.",
+    "Нет опубликованных игр.":"No published games.",
+    "Обновить публичный сайт krpfsh.github.io? Игры, не отмеченные в локальном каталоге, будут удалены с сайта. История Git сохранится.":"Update krpfsh.github.io? Games not marked as published in the local catalog will be removed from the live site. Git history is retained.",
+    "Подготавливаю сборки и отправляю на GitHub… Если откроется окно входа, авторизуйся.":"Preparing builds and pushing to GitHub… Sign in if prompted.",
+    "Отправлено на GitHub. Дождись публикации Pages (до 10 минут).":"Pushed to GitHub. Wait for Pages deployment (up to 10 minutes).",
+    "Изменений нет: репозиторий уже актуален.":"No changes: the repository is up to date.",
+
     "Управление":"Admin","УПРАВЛЕНИЕ":"ADMIN","Управление — Krpfsh":"Admin — Krpfsh",
     "Krpfsh — Игровое портфолио":"Krpfsh — Game portfolio","Игра — Krpfsh":"Game — Krpfsh",
     "Мои игры":"My games","Личное портфолио игровых проектов.":"My personal game portfolio.",
