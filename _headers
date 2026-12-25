@@ -1,0 +1,40 @@
+/*
+  X-Content-Type-Options: nosniff
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+
+/*.wasm.br
+  Content-Type: application/wasm
+  Content-Encoding: br
+
+/*.js.br
+  Content-Type: application/javascript
+  Content-Encoding: br
+
+/*.data.br
+  Content-Type: application/octet-stream
+  Content-Encoding: br
+
+/*.json.br
+  Content-Type: application/json
+  Content-Encoding: br
+
+/*.wasm.gz
+  Content-Type: application/wasm
+  Content-Encoding: gzip
+
+/*.js.gz
+  Content-Type: application/javascript
+  Content-Encoding: gzip
+
+/*.data.gz
+  Content-Type: application/octet-stream
+  Content-Encoding: gzip
+
+/*.json.gz
+  Content-Type: application/json
+  Content-Encoding: gzip
+
+/*.wasm
+  Content-Type: application/wasm
